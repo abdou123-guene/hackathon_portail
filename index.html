@@ -3,144 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le carbone des sols – Hackathon 2026</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<title>Stock de carbone 2019 / 2022</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-  :root{--bg:#eef2f0;--ink:#14201d;--soft:#4c5b57;--line:#cdd7d3;--green:#1f6f5c;--paper:#fbfcfb}
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{background:var(--bg);color:var(--ink);font:400 16px/1.55 "Public Sans",system-ui,sans-serif}
-  h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.08}
-  a{color:inherit}
-  :focus-visible{outline:3px solid var(--green);outline-offset:2px}
-
-  /* Accueil */
-  #home{max-width:1080px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(18px,4vw,40px) 56px}
-  #home header{max-width:640px;margin-bottom:clamp(28px,5vw,56px)}
-  #home h1{font-size:clamp(34px,6vw,60px);font-weight:700;letter-spacing:-.02em}
-  #home header p{color:var(--soft);font-size:18px;margin:16px 0 0}
-  ul.strata{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-  .stratum{display:grid;grid-template-columns:var(--w,56px) 1fr auto;background:var(--paper);border:1px solid var(--line);
-    border-radius:4px;overflow:hidden;transition:grid-template-columns .25s ease}
-  .stratum:hover,.stratum:focus-within{--w:92px}
-  .stratum .band{background:var(--c)}
-  .stratum .body{padding:22px 26px}
-  .stratum h2{font-size:clamp(22px,3vw,30px);font-weight:700}
-  .stratum p{margin:10px 0 0;color:var(--soft);max-width:62ch}
-  .stratum .actions{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px 26px 22px 0;min-width:190px}
-  .btn{display:inline-block;text-align:center;font:600 15px/1 "Public Sans",system-ui,sans-serif;padding:13px 18px;border-radius:3px;
-    border:1.5px solid var(--green);background:var(--green);color:#fff;cursor:pointer;text-decoration:none}
-  .btn:hover{background:#17574a}
-  .btn.ghost{background:transparent;color:var(--green)}
-  .btn.ghost:hover{background:#dfeae6}
-  .btn[disabled]{background:#dde4e1;border-color:#dde4e1;color:#6f7d79;cursor:not-allowed}
-  footer{margin-top:36px;color:var(--soft);font-size:14px}
-
-  /* Visionneuse */
-  #viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper)}
-  #viewer[hidden]{display:none}
-  #bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--ink);overflow-x:auto;flex:none}
-  #bar button,#bar a{font:600 14px/1 "Public Sans",system-ui,sans-serif;color:#dfe9e5;background:transparent;border:1.5px solid transparent;
-    padding:10px 14px;border-radius:3px;cursor:pointer;white-space:nowrap;text-decoration:none}
-  #bar button:hover,#bar a:hover{background:#26362f}
-  #bar button.on{background:#fff;color:var(--ink)}
-  #bar button[disabled]{opacity:.4;cursor:not-allowed}
-  #bar .home{border-color:#5d716a;margin-right:8px}
-  #bar .sp{flex:1}
-  #frames{position:relative;flex:1}
-  #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-
-  @media (max-width:760px){
-    .stratum{grid-template-columns:14px 1fr}
-    .stratum:hover,.stratum:focus-within{--w:14px}
-    .stratum .actions{grid-column:2;flex-direction:row;flex-wrap:wrap;padding:0 22px 22px}
-    .stratum .body{padding-bottom:16px}
-  }
-  @media (prefers-reduced-motion:reduce){.stratum{transition:none}}
+  html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
+  #map{position:absolute;inset:0}
+  .panel{position:absolute;z-index:2;background:#fff;border-radius:8px;box-shadow:0 2px 8px #0003;padding:10px 12px;font-size:13px}
+  #switch{top:12px;left:12px}
+  #switch h1{font-size:14px;margin:0 0 8px}
+  #switch button{border:1px solid #993404;background:#fff;color:#993404;padding:6px 16px;cursor:pointer;font-size:14px}
+  #switch button:first-of-type{border-radius:6px 0 0 6px}
+  #switch button:last-of-type{border-radius:0 6px 6px 0;margin-left:-1px}
+  #switch button.on{background:#993404;color:#fff}
+  #status{margin-top:8px;color:#666;font-size:12px}
+  #legend{bottom:28px;left:12px}
+  #legend div{display:flex;align-items:center;gap:6px;margin-top:3px}
+  #legend i{width:18px;height:12px;display:inline-block;border:1px solid #0003}
+  #legend small{display:block;color:#666;margin-top:6px}
+  .maplibregl-popup-content{font-size:13px;padding:14px 16px 10px}
+  .maplibregl-popup-content table{border-collapse:collapse;width:100%}
+  .maplibregl-popup-content td{padding:4px 8px;border-bottom:1px solid #e6e6e6;vertical-align:top;overflow-wrap:anywhere}
+  .maplibregl-popup-content td:first-child{font-weight:600;color:#555;white-space:nowrap;overflow-wrap:normal}
+  .maplibregl-popup-close-button{font-size:18px;padding:2px 8px}
 </style>
 </head>
 <body>
+<div id="map"></div>
+<div id="switch" class="panel">
+  <h1>Baziège · Stock de carbone (sol + litière)</h1>
+  <button data-y="2019" class="on">2019</button><button data-y="2022">2022</button>
+  <div id="status">Chargement des données…</div>
+</div>
+<div id="legend" class="panel" style="display:none"></div>
 
-<main id="home">
-  <header>
-    <h1>Le carbone des sols, du Sicoval à Baziège</h1>
-    <p>Trois cartes et outils réalisés pendant le hackathon 2026 pour mesurer ce que les sols stockent et ce que l’aménagement peut leur faire perdre.</p>
-  </header>
-  <ul class="strata" id="list"></ul>
-  <footer>Sources : OCS GE NG, ALDO / MUSE. Cliquez sur « Ouvrir » pour consulter un projet sans quitter cette page.</footer>
-</main>
-
-<section id="viewer" hidden>
-  <nav id="bar" aria-label="Projets"></nav>
-  <div id="frames"></div>
-</section>
-
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
-// ▼ À modifier ici : adresses des projets (laissez url vide tant que la page n’est pas en ligne)
-const PROJECTS = [
-  { id: "sicoval", color: "#fed98e", title: "Sicoval : carbone des sols et zones AUc",
-    text: "Les sols stockent du carbone et l’urbanisation en libère une partie. Cette carte met en regard le carbone stocké dans les sols du Sicoval et les zones à urbaniser (AUc) dont l’ouverture est envisagée. Elle aide à repérer les secteurs où l’ouverture toucherait des sols riches en carbone.",
-    url: "https://abdou123-guene.github.io/hackathon_2026/",
-    repo: "https://github.com/abdou123-guene/hackathon_2026" },
-  { id: "baziege", color: "#fe9929", title: "Stock de carbone 2019 et 2022 à Baziège",
-    text: "Le carbone stocké dans les sols et la litière de Baziège, polygone par polygone, en 2019 puis en 2022. Plus la couleur est foncée, plus le stock est élevé. Un clic sur un polygone affiche sa surface, son occupation du sol et son stock.",
-    url: "https://abdou123-guene.github.io/carte_stock_carbone/",
-    repo: "https://github.com/abdou123-guene/carte_stock_carbone" },
-  { id: "simulateur", color: "#d95f0e", title: "Simuler une autre occupation du sol",
-    text: "Un outil pour tester l’effet d’un changement d’occupation du sol sur le carbone stocké : on choisit un nouvel usage et l’outil compare le stock avant et après.",
-    url: "simulateur/outil_carbone.html",
-    repo: "https://github.com/MarquesRobin/hackathon" }
-];
+const FIELD = "stock_polygone_tc";                       // champ utilisé pour la symbologie
+const COMMUNE = "31048";                                 // code INSEE de Baziège
+const BREAKS = [1, 5, 20, 100];                          // seuils (tC par polygone), adaptés à Baziège
+const COLORS = ["#ffffd4", "#fed98e", "#fe9929", "#d95f0e", "#993404"];
+const NA = "#d9d9d9";
+const YEARS = ["2019", "2022"];
+const status = document.getElementById("status");
+const fmt = (v, d) => v == null ? "–" : Number(v).toLocaleString("fr-FR", { maximumFractionDigits: d });
 
-const $ = s => document.querySelector(s);
-const list = $("#list"), bar = $("#bar"), frames = $("#frames"), viewer = $("#viewer"), home = $("#home");
-
-// Accueil : une « strate » par projet
-PROJECTS.forEach(p => {
-  const li = document.createElement("li");
-  li.className = "stratum"; li.style.setProperty("--c", p.color);
-  li.innerHTML = `<div class="band"></div>
-    <div class="body"><h2>${p.title}</h2><p>${p.text}</p></div>
-    <div class="actions">
-      ${p.url ? `<a class="btn" href="#${p.id}">Ouvrir la carte</a>` : `<button class="btn" disabled>Bientôt en ligne</button>`}
-      <a class="btn ghost" href="${p.repo}" target="_blank" rel="noopener">Dépôt GitHub</a>
-    </div>`;
-  list.appendChild(li);
+const map = new maplibregl.Map({
+  container: "map", center: [1.55, 43.48], zoom: 9.5,
+  style: { version: 8, sources: { osm: { type: "raster", tileSize: 256,
+    tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+    attribution: "© OpenStreetMap | OCS GE NG, ALDO / MUSE" } },
+    layers: [{ id: "osm", type: "raster", source: "osm" }] }
 });
+map.addControl(new maplibregl.NavigationControl());
 
-// Barre de la visionneuse
-const homeBtn = document.createElement("a");
-homeBtn.className = "home"; homeBtn.href = "#"; homeBtn.textContent = "← Accueil";
-bar.appendChild(homeBtn);
-PROJECTS.forEach(p => {
-  const b = document.createElement("button");
-  b.dataset.id = p.id; b.textContent = p.title.split(":")[0].split(" à ")[0].replace("Stock de carbone 2019 et 2022", "Baziège").replace("Simuler une autre occupation du sol", "Simulateur");
-  if (p.url) b.onclick = () => location.hash = p.id; else b.disabled = true;
-  bar.appendChild(b);
-});
-const sp = document.createElement("span"); sp.className = "sp"; bar.appendChild(sp);
-const ext = document.createElement("a"); ext.textContent = "Nouvel onglet ↗"; ext.target = "_blank"; ext.rel = "noopener"; bar.appendChild(ext);
-
-// Les cartes ouvertes restent chargées : passer de l’une à l’autre est instantané
-function route() {
-  const p = PROJECTS.find(x => x.id === location.hash.slice(1) && x.url);
-  viewer.hidden = !p; home.hidden = !!p;
-  document.body.style.overflow = p ? "hidden" : "";
-  if (!p) { document.title = "Le carbone des sols – Hackathon 2026"; return; }
-  let f = frames.querySelector(`[data-id="${p.id}"]`);
-  if (!f) {
-    f = document.createElement("iframe");
-    f.dataset.id = p.id; f.src = p.url; f.title = p.title; f.loading = "eager";
-    frames.appendChild(f);
+// Charge un GeoJSON, met les noms de champs en minuscules
+async function load(y) {
+  const gj = await (await fetch(`data/stock_carbone_${y}.geojson`)).json();
+  for (const f of gj.features) {
+    const p = {};
+    for (const k in f.properties) p[k.toLowerCase()] = f.properties[k];
+    if (p[FIELD] != null && p[FIELD] !== "") p[FIELD] = Number(String(p[FIELD]).replace(",", "."));
+    else p[FIELD] = null;
+    f.properties = p;
   }
-  frames.querySelectorAll("iframe").forEach(x => x.hidden = x !== f);
-  bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.id === p.id));
-  ext.href = p.url; document.title = p.title;
+  const keep = gj.features.filter(f => String(f.properties.insee) === COMMUNE);
+  if (keep.length) gj.features = keep;
+  return gj;
 }
-addEventListener("hashchange", route);
-route();
+
+function bbox(feats) {
+  let a = [1e9, 1e9, -1e9, -1e9];
+  const w = c => typeof c[0] === "number"
+    ? (a = [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[0]), Math.max(a[3], c[1])])
+    : c.forEach(w);
+  feats.forEach(f => f.geometry && w(f.geometry.coordinates));
+  return a;
+}
+
+function colorExpr(br) {
+  const step = ["step", ["get", FIELD], COLORS[0]];
+  br.forEach((b, i) => step.push(b + 1e-9, COLORS[i + 1]));
+  return ["case", ["==", ["get", FIELD], null], NA, step];
+}
+
+function legend(br) {
+  const f = x => fmt(x, 2);
+  const labels = br.map((b, i) => i === 0 ? `≤ ${f(b)}` : `${f(br[i - 1])} – ${f(b)}`);
+  labels.push(`> ${f(br[br.length - 1])}`);
+  const el = document.getElementById("legend");
+  el.innerHTML = "<b>Stock par polygone (tC)</b>" +
+    labels.map((l, i) => `<div><i style="background:${COLORS[i]}"></i>${l}</div>`).join("") +
+    `<div><i style="background:${NA}"></i>NA</div><small>5 classes adaptées à Baziège</small>`;
+  el.style.display = "block";
+}
+
+function popup(e) {
+  const p = e.features[0].properties;
+  const rows = [
+    ["Stock polygone (tC)", fmt(p[FIELD], 3)], ["ID OCS GE", p.id_ocsge],
+    ["Commune", `${p.lib_com ?? "–"} (${p.insee ?? "–"})`], ["Millésime", p.millesime],
+    ["CODE_CS", p.code_cs], ["CODE_US", p.code_us], ["Catégorie ALDO", p.categorie_aldo],
+    ["Surface (ha)", fmt(p.surface_ha, 4)], ["Coef. (tC/ha)", fmt(p.coef_tc_ha, 1)]
+  ];
+  new maplibregl.Popup({ maxWidth: "400px" }).setLngLat(e.lngLat)
+    .setHTML("<table>" + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1] ?? "–"}</td></tr>`).join("") + "</table>")
+    .addTo(map);
+}
+
+Promise.all([Promise.all(YEARS.map(load)), new Promise(r => map.on("load", r))]).then(([data]) => {
+  const br = BREAKS;
+  const fill = colorExpr(br);
+  YEARS.forEach((y, i) => {
+    map.addSource("s" + y, { type: "geojson", data: data[i], maxzoom: 13, tolerance: 1, buffer: 32 });
+    const vis = y === "2019" ? "visible" : "none";
+    map.addLayer({ id: "f" + y, type: "fill", source: "s" + y, layout: { visibility: vis },
+      paint: { "fill-color": fill, "fill-opacity": 0.8 } });
+    map.addLayer({ id: "l" + y, type: "line", source: "s" + y, layout: { visibility: vis },
+      paint: { "line-color": "#1d3557", "line-opacity": 0.85,
+               "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.3, 14, 0.7, 17, 1.2] } });
+    map.on("mouseenter", "f" + y, () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", "f" + y, () => map.getCanvas().style.cursor = "");
+    map.on("click", "f" + y, popup);
+  });
+  legend(br);
+  const b = bbox(data[0].features);
+  map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, duration: 0 });
+  status.textContent = "";
+}).catch(err => { status.textContent = "Erreur de chargement des données"; console.error(err); });
+
+document.querySelectorAll("[data-y]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-y]").forEach(x => x.classList.toggle("on", x === b));
+  YEARS.forEach(y => ["f", "l"].forEach(p => {
+    if (map.getLayer(p + y)) map.setLayoutProperty(p + y, "visibility", y === b.dataset.y ? "visible" : "none");
+  }));
+});
 </script>
 </body>
 </html>
